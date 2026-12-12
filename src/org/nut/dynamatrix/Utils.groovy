@@ -273,6 +273,35 @@ class Utils {
         return isRetryableException(t) ? 'AGENT_DISCONNECTED' : null
     }
 
+    /**
+     * Classify a build-log line that should make a failed matrix cell retryable.
+     * @return the existing buildMatrixCell failure category, or {@code null}
+     */
+    @NonCPS
+    public static String buildLogFailureCategory(String contentLine) {
+        if (contentLine == null) return null
+        switch (contentLine) {
+            case ~/.*(missing workspace|object directory .* does not exist|check .git\/objects\/info\/alternates).*/:
+            case ~/.*Error (fetching|cloning) remote repo.*/:
+            case ~/.*Host key verification failed.*/:   // New build agent, controller or intermediate host needs updated known_hosts
+            case ~/.*Permission denied.*/:  // New build agent, controller or intermediate host's public key needs to be known by that agent's authorized_keys
+                return 'workspace problem'
+
+            case ~/.*(spawn|fork|exec).*Resource temporarily unavailable.*/:
+            case ~/.*No space left on device.*/:
+                return 'memory problem'
+
+            // These probably do not appear in shell logs, but just in case:
+            case ~/.*(AgentOfflineException|Unable to create live FilePath for|was marked offline|Connection was broken|ChannelClosedException|ClosedChannelException|The channel is closing down or has closed down|Agent was removed|Node is being removed|hudson.remoting.ProxyException|hudson.remoting.RequestAbortedException|hudson.remoting.Channel.close|hudson.slaves.SlaveComputer.closeChannel|hudson.remoting.Channel.terminate|hudson.remoting.Request.abort).*/:
+                return 'agent life cycle problem'
+
+            // Make substitutions of progs/files ended up as empty strings?
+            case ~/.*bin\/\S+: cannot open : No such file or directory.*/:
+                return 'scripting problem'
+        }
+        return null
+    }
+
     @NonCPS
     public static String castString(def obj) {
         return "<${obj?.getClass()}>(${obj?.toString()})"

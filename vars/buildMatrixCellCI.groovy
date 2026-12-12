@@ -808,44 +808,11 @@ rm -f .ci-tarball-log-list.tmp .ci.*.log || true
 
                 String contentLine;
                 while ((contentLine = buffered.readLine()) != null) {
-                    switch (contentLine) {
-                        case [
-                            ~/.*(missing workspace|object directory .* does not exist|check .git\/objects\/info\/alternates).*/,
-                            ~/.*Error (fetching|cloning) remote repo.*/,
-                            ~/.*Host key verification failed.*/,	// New build agent, controller or intermediate host needs updated known_hosts
-                            ~/.*Permission denied.*/,	// New build agent, controller or intermediate host's public key needs to be known by that agent's authorized_keys
-                        ]:
-                            if (!(msgFail.isEmpty()))
-                                msgFail += "\n"
-                            msgFail += "buildMatrixCell: workspace problem: " + contentLine
-                            break
-
-                        case [
-                            ~/.*(spawn|fork|exec).*Resource temporarily unavailable.*/,
-                            ~/.*No space left on device.*/,
-                        ]:
-                            if (!(msgFail.isEmpty()))
-                                msgFail += "\n"
-                            msgFail += "buildMatrixCell: memory problem: " + contentLine
-                            break
-
-                        // These probably do not appear in shell logs, but just in case:
-                        case [
-                            ~/.*(AgentOfflineException|Unable to create live FilePath for|was marked offline|Connection was broken|ChannelClosedException|ClosedChannelException|The channel is closing down or has closed down|Agent was removed|Node is being removed|hudson.remoting.ProxyException|hudson.remoting.RequestAbortedException|hudson.remoting.Channel.close|hudson.slaves.SlaveComputer.closeChannel|hudson.remoting.Channel.terminate|hudson.remoting.Request.abort).*/,
-                        ]:
-                            if (!(msgFail.isEmpty()))
-                                msgFail += "\n"
-                            msgFail += "buildMatrixCell: agent life cycle problem: " + contentLine
-                            break
-
-                        case [
-                            // Make substitutions of progs/files ended up as empty strings?
-                            ~/.*bin\/\\S+: cannot open : No such file or directory.*/,
-                        ]:
-                            if (!(msgFail.isEmpty()))
-                                msgFail += "\n"
-                            msgFail += "buildMatrixCell: scripting problem: " + contentLine
-                            break
+                    String problem = Utils.buildLogFailureCategory(contentLine)
+                    if (problem != null) {
+                        if (!(msgFail.isEmpty()))
+                            msgFail += "\n"
+                        msgFail += "buildMatrixCell: ${problem}: ${contentLine}"
                     }
                 }
             }

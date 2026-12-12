@@ -3402,7 +3402,9 @@ class Dynamatrix implements Cloneable {
                         dsbc.dsbcResultInterim = 'AGENT_DISCONNECTED'
                         break
 
-                    case [~/.*buildMatrixCell: workspace problem.*/, ~/.*buildMatrixCell: memory problem.*/] :
+                    case ~/.*buildMatrixCell: workspace problem.*/ :
+                    case ~/.*buildMatrixCell: memory problem.*/ :
+                    case ~/.*No space left on device.*/ :
                         dsbc.thisDynamatrix?.countStagesIncrement('AGENT_DISCONNECTED', stageName + sbName)
                         dsbc.dsbcResultInterim = 'AGENT_DISCONNECTED'
                         break

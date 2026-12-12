@@ -69,6 +69,33 @@ class DynamatrixExceptionHandlerTest {
     }
 
     @Test
+    void testAbortExceptionWithNoSpaceMessageIsAccountedAndRethrown() {
+        def script = new Expando()
+        script.env = [NODE_NAME: 'unit-agent', BUILD_TAG: 'unit-build']
+        script.echo = { Object message -> }
+
+        Dynamatrix dynamatrix = new Dynamatrix(script)
+        dynamatrix.enableDebugSysprint = false
+        DynamatrixSingleBuildConfig dsbc = new DynamatrixSingleBuildConfig(script)
+        dsbc.thisDynamatrix = dynamatrix
+
+        AbortException exception = new AbortException(
+            '../libtool: write to 3 failed [No space left on device]')
+        Method handler = Dynamatrix.getDeclaredMethod('handleAbortException',
+            AbortException, DynamatrixSingleBuildConfig, String, String, String)
+        handler.accessible = true
+
+        InvocationTargetException thrown = invokeHandler(handler, dynamatrix, exception,
+            dsbc, 'retry-stage', '', '/images/48x48/aborted.png')
+
+        assertSame(exception, thrown?.cause)
+        assertEquals('AGENT_DISCONNECTED', dsbc.dsbcResultInterim)
+        Map<String, Integer> counts = dynamatrix.getCountStages(false)
+        assertEquals(1, counts.COMPLETED)
+        assertEquals(1, counts.AGENT_DISCONNECTED)
+    }
+
+    @Test
     void testUnhandledRetryableExceptionIsAccountedAndRethrown() {
         def script = new Expando()
         script.env = [NODE_NAME: 'unit-agent', BUILD_TAG: 'unit-build']
