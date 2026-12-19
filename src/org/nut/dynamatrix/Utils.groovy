@@ -249,6 +249,8 @@ class Utils {
             return true
         if (ts ==~ /.*(java.io.IOException: SSH channel is closed|Error (fetching|cloning) remote repo|Could not resolve host).*/)
             return true
+        if (ts ==~ /.*Unable to retrieve node for workspace.*/)
+            return true
         // build cell classifier messages
         if (ts ==~ /.*(agent connection|workspace|memory) problem.*/)
             return true

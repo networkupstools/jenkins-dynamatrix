@@ -3607,7 +3607,7 @@ class Dynamatrix implements Cloneable {
             // Involve localization?..
             // Note we seek some of these strings in other Exceptions above as well, just to cover more bases.
             if (Utils.isRetryableException(jioe)
-                || jioe.toString() ==~ /.*(Unable to create live FilePath for|No space left on device|Unable to remove directory|Unable to delete|Stale NFS file handle|was marked offline|Connection was broken|ChannelClosedException|ClosedChannelException|The channel is closing down or has closed down|Agent was removed|Node is being removed|Unexpected termination of the channel|ProxyException|RequestAbortedException|Channel.close|SlaveComputer.closeChannel|Channel.terminate|Request.abort|DirectoryNotEmptyException|CompositeIOException|DirectoryIteratorException|FileSystemException).*/
+                || jioe.toString() ==~ /.*(Unable to create live FilePath for|No space left on device|Unable to remove directory|Unable to delete|Stale NFS file handle|was marked offline|Unable to retrieve node for workspace|Connection was broken|ChannelClosedException|ClosedChannelException|The channel is closing down or has closed down|Agent was removed|Node is being removed|Unexpected termination of the channel|ProxyException|RequestAbortedException|Channel.close|SlaveComputer.closeChannel|Channel.terminate|Request.abort|DirectoryNotEmptyException|CompositeIOException|DirectoryIteratorException|FileSystemException).*/
             ) {
                 // Note: "No space left" is not exactly a disconnection, but is
                 // a cause to retry the stage on another agent (or even same one
